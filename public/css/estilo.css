@@ -1,0 +1,367 @@
+/* Configurações gerais */
+
+:root {
+    --cor-fundo: #101018;
+    --cor-painel: #191923;
+    --cor-destaque: #a855f7;
+    --cor-texto: #ffffff;
+    --cor-secundaria: #a1a1aa;
+}
+
+body {
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.texto-secundario {
+    color: var(--cor-secundaria);
+}
+
+.texto-destaque {
+    color: var(--cor-destaque);
+}
+
+/* Navegação */
+
+.navbar-principal {
+    background-color: #191923;
+    border-bottom: 1px solid #292936;
+}
+
+.navbar-brand {
+    letter-spacing: 2px;
+}
+
+.nav-link {
+    color: var(--cor-texto);
+}
+
+/* Página inicial */
+
+.hero-principal {
+    background: linear-gradient(135deg, #191923, #101018);
+}
+
+.badge-destaque {
+    background-color: rgba(168, 85, 247, 0.15);
+    color: #c084fc;
+    padding: 10px 14px;
+    letter-spacing: 1px;
+}
+
+.btn-destaque {
+    background-color: var(--cor-destaque);
+    color: white;
+    border: none;
+    font-weight: bold;
+}
+
+.btn-destaque:disabled {
+    background-color: var(--cor-destaque);
+    color: white;
+    opacity: 0.65;
+}
+
+/* Representação das pistas */
+
+.painel-jogo {
+    background-color: #08080d;
+    border: 1px solid #343442;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+}
+
+.painel-info,
+.painel-rodape {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--cor-secundaria);
+    padding: 10px 0;
+}
+
+.pistas {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    height: 310px;
+    position: relative;
+}
+
+.pista {
+    position: relative;
+    background-color: #20202b;
+    border: 1px solid #343442;
+    display: flex;
+    justify-content: center;
+}
+
+.pista-verde {
+    --cor-pista: #22c55e;
+}
+
+.pista-vermelho {
+    --cor-pista: #ef4444;
+}
+
+.pista-amarelo {
+    --cor-pista: #eab308;
+}
+
+.pista-azul {
+    --cor-pista: #3b82f6;
+}
+
+.pista-laranja {
+    --cor-pista: #f97316;
+}
+
+.nota {
+    position: absolute;
+    top: 35%;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--cor-pista);
+    box-shadow: 0 0 15px var(--cor-pista);
+}
+
+.tecla {
+    position: absolute;
+    bottom: 8px;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    border: 3px solid var(--cor-pista);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    color: white;
+}
+
+.linha-execucao {
+    height: 3px;
+    background-color: white;
+    box-shadow: 0 0 12px white;
+    margin-top: -48px;
+    position: relative;
+    pointer-events: none;
+}
+
+.painel-rodape {
+    justify-content: center;
+    margin-top: 15px;
+}
+
+/* Cards */
+
+.card-jogo {
+    background-color: var(--cor-painel);
+    border: 1px solid #343442;
+    color: white;
+    transition: transform 0.2s;
+}
+
+.card-jogo:hover {
+    transform: translateY(-5px);
+    border-color: var(--cor-destaque);
+}
+
+/* Rodapé */
+
+.rodape {
+    background-color: #191923;
+    border-top: 1px solid #292936;
+    color: var(--cor-secundaria);
+}
+
+/* Responsividade */
+
+@media (max-width: 576px) {
+
+    .display-3 {
+        font-size: 2.5rem;
+    }
+
+    .painel-jogo {
+        padding: 10px;
+    }
+
+    .pistas {
+        height: 250px;
+    }
+
+    .nota {
+        width: 24px;
+        height: 24px;
+    }
+
+}
+
+
+/* Painel da demonstração */
+.painel-jogo {
+    background: #191923;
+    border: 1px solid #30303d;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* Organização das cinco pistas lado a lado */
+.pistas-container {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    height: 320px;
+}
+
+/* Cada pista é uma coluna vertical */
+.pista {
+    position: relative;
+    height: 100%;
+    border-radius: 6px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+/* Cores das pistas */
+.pista-verde {
+    --cor-pista: #22c55e;
+}
+
+.pista-vermelho {
+    --cor-pista: #ef4444;
+}
+
+.pista-amarelo {
+    --cor-pista: #eab308;
+}
+
+.pista-azul {
+    --cor-pista: #3b82f6;
+}
+
+.pista-laranja {
+    --cor-pista: #f97316;
+}
+
+/* Nota dentro da pista */
+.nota {
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 65%;
+    aspect-ratio: 1;
+    max-width: 38px;
+    border-radius: 6px;
+    background: var(--cor-pista);
+    box-shadow: 0 0 12px var(--cor-pista);
+}
+
+/* Linha horizontal de execução */
+.linha-execucao {
+    position: absolute;
+    bottom: 65px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--cor-pista);
+    box-shadow: 0 0 8px var(--cor-pista);
+}
+
+/* Tecla correspondente */
+.tecla {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 2px solid var(--cor-pista);
+    border-radius: 6px;
+    color: white;
+    font-weight: bold;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Ajuste para telas pequenas */
+@media (max-width: 576px) {
+    .pistas-container {
+        height: 260px;
+        gap: 3px;
+    }
+
+    .tecla {
+        width: 30px;
+        height: 30px;
+        font-size: 0.85rem;
+    }
+}
+
+/* Notas animadas durante a partida */
+.nota.nota-animada,
+.nota-animada {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 32px;
+    height: 32px;
+    border: 3px solid rgba(255, 255, 255, 0.85);
+    border-radius: 8px;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    display: none;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+}
+
+/* Barra de sustentação */
+.nota-animada.nota-hold {
+    width: 20px;
+    min-height: 12px;
+    border-radius: 8px 8px 3px 3px;
+    transform: translateX(-50%);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+}
+
+/* Cabeça da nota Hold */
+.nota-animada.nota-hold::after {
+    content: "";
+    position: absolute;
+    bottom: -9px;
+    left: 50%;
+    width: 32px;
+    height: 16px;
+    transform: translateX(-50%);
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    border-radius: 6px;
+    background: inherit;
+}
+
+/* Aparência inicial das notas de sustentação */
+.nota-animada.nota-hold {
+    height: 48px;
+    border-radius: 12px;
+}
+
+/* Destaque visual da pista quando sua tecla é pressionada */
+.pista-pressionada {
+    filter: brightness(1.8);
+    box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.35);
+}
