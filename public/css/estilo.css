@@ -365,3 +365,100 @@ main {
     filter: brightness(1.8);
     box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.35);
 }
+
+/* Ajustes visuais da tela de jogo */
+
+.painel-jogo {
+    background: #191923;
+    border: 1px solid #30303d;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+}
+
+.pistas-container {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    height: 320px;
+}
+
+.pista {
+    position: relative;
+    height: 100%;
+    border-radius: 6px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.pista-verde {
+    --cor-pista: #22c55e;
+}
+
+.pista-vermelho {
+    --cor-pista: #ef4444;
+}
+
+.pista-amarelo {
+    --cor-pista: #eab308;
+}
+
+.pista-azul {
+    --cor-pista: #3b82f6;
+}
+
+.pista-laranja {
+    --cor-pista: #f97316;
+}
+
+.linha-execucao {
+    position: absolute;
+    bottom: 65px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    margin: 0;
+    background: var(--cor-pista);
+    box-shadow: 0 0 8px var(--cor-pista);
+    z-index: 2;
+}
+
+.tecla {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 2px solid var(--cor-pista);
+    border-radius: 6px;
+    color: white;
+    font-weight: bold;
+    background: rgba(255, 255, 255, 0.08);
+    z-index: 3;
+}
+
+.pista-pressionada {
+    filter: brightness(1.8);
+    box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.35);
+}
+
+@media (max-width: 576px) {
+    .painel-jogo {
+        padding: 10px;
+    }
+
+    .pistas-container {
+        height: 260px;
+        gap: 3px;
+    }
+
+    .tecla {
+        width: 30px;
+        height: 30px;
+        font-size: 0.85rem;
+    }
+}

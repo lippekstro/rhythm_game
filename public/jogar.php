@@ -85,19 +85,19 @@ require_once __DIR__ . '/../views/templates/cabecalho.php';
         </span>
     </div>
 
+
     <div class="painel-jogo">
 
         <div class="pistas-container" id="pistas-container">
 
             <?php foreach ($pistas as $pista): ?>
                 <div
-                    class="pista"
-                    data-pista="<?= $pista['numero'] ?>"
-                    style="--cor-pista: var(--cor-<?= $pista['cor'] ?>);">
+                    class="pista pista-<?= htmlspecialchars($pista['cor'], ENT_QUOTES, 'UTF-8') ?>"
+                    data-pista="<?= $pista['numero'] ?>">
                     <div class="linha-execucao"></div>
 
                     <div class="tecla">
-                        <?= $pista['tecla'] ?>
+                        <?= htmlspecialchars($pista['tecla'], ENT_QUOTES, 'UTF-8') ?>
                     </div>
                 </div>
             <?php endforeach; ?>
@@ -116,6 +116,7 @@ require_once __DIR__ . '/../views/templates/cabecalho.php';
         </div>
 
     </div>
+
 
     <div class="text-center mt-4">
         <a href="musicas.php" class="btn btn-outline-light">
