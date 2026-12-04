@@ -64,6 +64,10 @@ $nomeUsuario = $_SESSION['nome_usuario'] ?? '';
                             <a class="nav-link" href="musicas.php">
                                 Musicas
                             </a>
+                            
+                            <a class="nav-link" href="historico.php">
+                                Histórico
+                            </a>
 
                             <form action="index.php" method="POST" class="d-inline">
                                 <input type="hidden" name="acao" value="logout">

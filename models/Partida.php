@@ -366,4 +366,47 @@ class Partida
 
         return true;
     }
+
+    /**
+     * Lista o histórico de partidas finalizadas de um usuário.
+     *
+     * @param int $idUsuario Identificador do usuário.
+     * @return array Lista de partidas com informações da música e dificuldade.
+     * @throws InvalidArgumentException Se o identificador do usuário for inválido.
+     * @throws PDOException Se ocorrer um erro na consulta.
+     */
+    public function listarHistorico(int $idUsuario): array
+    {
+        if ($idUsuario <= 0) {
+            throw new InvalidArgumentException('Identificador de usuário inválido.');
+        }
+
+        $sql = "SELECT
+                p.id_partida,
+                p.id_chart,
+                p.pontuacao,
+                p.combo_maximo,
+                p.quantidade_perfect,
+                p.quantidade_great,
+                p.quantidade_good,
+                p.quantidade_miss,
+                p.precisao,
+                p.iniciada_em,
+                p.finalizada_em,
+                c.dificuldade,
+                m.titulo,
+                m.artista
+            FROM partida p
+            INNER JOIN chart c ON p.id_chart = c.id_chart
+            INNER JOIN musica m ON c.id_musica = m.id_musica
+            WHERE p.id_usuario = :id_usuario
+                AND p.finalizada_em IS NOT NULL
+            ORDER BY p.finalizada_em DESC";
+
+        $stmt = $this->conexao->prepare($sql);
+        $stmt->bindValue(':id_usuario', $idUsuario, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

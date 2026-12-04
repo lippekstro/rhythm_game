@@ -824,4 +824,35 @@ class PartidaController
             return null;
         }
     }
+
+    /**
+     * Lista o histórico de partidas do usuário autenticado.
+     *
+     * @return array Lista de partidas finalizadas.
+     */
+    public function listarHistorico(): array
+    {
+        try {
+            $idUsuario = Autenticacao::obterIdUsuario();
+
+            if ($idUsuario === null) {
+                return [];
+            }
+
+            $partida = new Partida();
+
+            return $partida->listarHistorico($idUsuario);
+        } catch (PDOException $e) {
+            error_log('Erro ao listar histórico de partidas: ' . $e->getMessage());
+            $_SESSION['flash'] = [
+                'tipo' => 'danger',
+                'mensagem' => 'Não foi possível carregar seu histórico de partidas.'
+            ];
+
+            return [];
+        } catch (InvalidArgumentException $e) {
+            error_log('Dados inválidos ao listar histórico: ' . $e->getMessage());
+            return [];
+        }
+    }
 }
