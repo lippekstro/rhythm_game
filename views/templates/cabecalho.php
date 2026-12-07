@@ -74,6 +74,10 @@ $ehAdministrador = $estaAutenticado && Autenticacao::ehAdministrador();
                                 <a class="nav-link" href="editor.php">
                                     Editor de Charts
                                 </a>
+
+                                 <a class="nav-link" href="autocharter.php">
+                                    Autocharter
+                                </a>
                             <?php endif; ?>
 
                             <form action="index.php" method="POST" class="d-inline">

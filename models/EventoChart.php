@@ -15,12 +15,16 @@ class EventoChart
     /**
      * Inicializa o model e estabelece a conexão com o banco.
      *
+     * Permite receber uma conexão existente para compartilhar
+     * transações entre diferentes models.
+     *
+     * @param PDO|null $conexao Conexão PDO existente.
      * @throws RuntimeException Caso as configurações não estejam disponíveis.
      * @throws PDOException Caso ocorra um erro na conexão.
      */
-    public function __construct()
+    public function __construct(?PDO $conexao = null)
     {
-        $this->conexao = Conexao::conectar();
+        $this->conexao = $conexao ?? Conexao::conectar();
     }
 
     /**
@@ -124,7 +128,11 @@ class EventoChart
         }
 
         try {
-            $this->conexao->beginTransaction();
+            $gerenciarTransacao = !$this->conexao->inTransaction();
+
+            if ($gerenciarTransacao) {
+                $this->conexao->beginTransaction();
+            }
 
             // Obtém a duração da música vinculada ao chart.
             $sql = "SELECT m.duracao_ms
@@ -182,13 +190,15 @@ class EventoChart
                 }
             }
 
-            $this->conexao->commit();
-        } catch (Throwable $e) {
-            if ($this->conexao->inTransaction()) {
+            if ($gerenciarTransacao) {
+                $this->conexao->commit();
+            }
+        } catch (Throwable $erro) {
+            if ($gerenciarTransacao && $this->conexao->inTransaction()) {
                 $this->conexao->rollBack();
             }
 
-            throw $e;
+            throw $erro;
         }
     }
 
