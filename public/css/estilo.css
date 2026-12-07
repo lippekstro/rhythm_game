@@ -462,3 +462,293 @@ main {
         font-size: 0.85rem;
     }
 }
+
+
+/* =========================================
+   EDITOR DE CHARTS
+========================================= */
+
+.editor-chart {
+    background: #191923;
+    border: 1px solid #343440;
+    border-radius: 10px;
+    padding: 24px;
+}
+
+.editor-player {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.editor-player audio {
+    width: 350px;
+    max-width: 100%;
+}
+
+.editor-pistas {
+    overflow-x: auto;
+    padding-bottom: 10px;
+}
+
+.editor-regua {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    min-width: 650px;
+    padding: 10px 0;
+    color: #aaa;
+    font-size: 13px;
+    border-bottom: 1px solid #454552;
+}
+
+.editor-pistas-container {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(100px, 1fr));
+    min-width: 650px;
+    height: 420px;
+    overflow: hidden;
+    background: #101018;
+    border-radius: 0 0 8px 8px;
+}
+
+.editor-pista {
+    position: relative;
+    border-right: 1px solid #343440;
+    background-image: repeating-linear-gradient(to bottom,
+            transparent,
+            transparent 49px,
+            rgba(255, 255, 255, 0.07) 50px);
+}
+
+.editor-pista:last-child {
+    border-right: none;
+}
+
+.editor-pista-numero {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #fff;
+    font-weight: bold;
+    background: var(--cor-pista);
+}
+
+.editor-pista-verde {
+    --cor-pista: #22c55e;
+}
+
+.editor-pista-vermelho {
+    --cor-pista: #ef4444;
+}
+
+.editor-pista-amarelo {
+    --cor-pista: #eab308;
+}
+
+.editor-pista-azul {
+    --cor-pista: #3b82f6;
+}
+
+.editor-pista-laranja {
+    --cor-pista: #f97316;
+}
+
+@media (max-width: 768px) {
+    .editor-chart {
+        padding: 12px;
+    }
+
+    .editor-player {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+/* =========================================
+   EDITOR - LINHA DO TEMPO SINCRONIZADA
+========================================= */
+
+.editor-timeline-scroll {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: #101018;
+    border-radius: 8px;
+}
+
+.editor-timeline {
+    position: relative;
+    min-width: 754px;
+    width: max-content;
+}
+
+.editor-regua {
+    display: flex;
+    height: 42px;
+    border-bottom: 1px solid #454552;
+    background: #191923;
+}
+
+.editor-regua-identificador {
+    flex: 0 0 54px;
+    border-right: 1px solid #454552;
+}
+
+.editor-regua-tempos {
+    position: relative;
+    height: 100%;
+}
+
+.editor-marcacao {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    padding: 10px 0 0 5px;
+    color: #aaa;
+    font-size: 12px;
+    border-left: 1px solid #454552;
+}
+
+.editor-faixa {
+    display: flex;
+    height: 76px;
+    border-bottom: 1px solid #343440;
+}
+
+.editor-faixa:last-child {
+    border-bottom: none;
+}
+
+.editor-faixa-identificador {
+    flex: 0 0 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: bold;
+    border-right: 1px solid #454552;
+}
+
+.editor-faixa-conteudo {
+    height: 100%;
+    background-color: #14141d;
+
+    background-image: repeating-linear-gradient(to right,
+            transparent,
+            transparent 499px,
+            rgba(255, 255, 255, 0.12) 499px,
+            rgba(255, 255, 255, 0.12) 500px);
+}
+
+.editor-playhead {
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    bottom: 0;
+    left: 54px;
+    width: 2px;
+    background: #ffffff;
+    pointer-events: none;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+}
+
+.editor-playhead::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -5px;
+    width: 12px;
+    height: 12px;
+    background: #ffffff;
+    border-radius: 2px;
+}
+
+.pista-verde {
+    background-color: #22c55e;
+}
+
+.pista-vermelho {
+    background-color: #ef4444;
+}
+
+.pista-amarelo {
+    background-color: #eab308;
+}
+
+.pista-azul {
+    background-color: #3b82f6;
+}
+
+.pista-laranja {
+    background-color: #f97316;
+}
+
+/* =========================================
+   EDITOR - NOTAS DO CHART
+========================================= */
+
+.editor-faixa-conteudo {
+    position: relative;
+    touch-action: none;
+}
+
+.editor-nota {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 30px;
+    width: 18px;
+    border-radius: 5px;
+    z-index: 2;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    touch-action: none;
+}
+
+.editor-nota-tap {
+    border: 2px solid rgba(255, 255, 255, 0.8);
+}
+
+.editor-nota-hold {
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    border-radius: 5px;
+}
+
+/* Cores das cinco pistas */
+
+.editor-faixa[data-pista="1"] .editor-nota {
+    background-color: #22c55e;
+}
+
+.editor-faixa[data-pista="2"] .editor-nota {
+    background-color: #ef4444;
+}
+
+.editor-faixa[data-pista="3"] .editor-nota {
+    background-color: #eab308;
+}
+
+.editor-faixa[data-pista="4"] .editor-nota {
+    background-color: #3b82f6;
+}
+
+.editor-faixa[data-pista="5"] .editor-nota {
+    background-color: #f97316;
+}
+
+.editor-nota-selecionada {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+    filter: brightness(1.3);
+}

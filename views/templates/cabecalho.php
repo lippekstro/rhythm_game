@@ -7,6 +7,7 @@ $tituloPagina = $tituloPagina ?? 'Rhythm Game';
 // Verifica o estado da autenticação.
 $estaAutenticado = Autenticacao::estaAutenticado();
 $nomeUsuario = $_SESSION['nome_usuario'] ?? '';
+$ehAdministrador = $estaAutenticado && Autenticacao::ehAdministrador();
 
 ?>
 
@@ -64,10 +65,16 @@ $nomeUsuario = $_SESSION['nome_usuario'] ?? '';
                             <a class="nav-link" href="musicas.php">
                                 Musicas
                             </a>
-                            
+
                             <a class="nav-link" href="historico.php">
                                 Histórico
                             </a>
+
+                            <?php if ($ehAdministrador): ?>
+                                <a class="nav-link" href="editor.php">
+                                    Editor de Charts
+                                </a>
+                            <?php endif; ?>
 
                             <form action="index.php" method="POST" class="d-inline">
                                 <input type="hidden" name="acao" value="logout">

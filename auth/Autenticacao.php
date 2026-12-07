@@ -167,4 +167,17 @@ class Autenticacao
 
         self::gerarTokenCSRF();
     }
+
+    /**
+     * Verifica se o usuário autenticado possui perfil de administrador.
+     *
+     * @return bool True se o usuário for administrador.
+     */
+    public static function ehAdministrador(): bool
+    {
+        self::iniciarSessao();
+
+        return isset($_SESSION['tipo_usuario'])
+            && $_SESSION['tipo_usuario'] === 'administrador';
+    }
 }

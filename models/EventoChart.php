@@ -100,4 +100,175 @@ class EventoChart
         // Reorganiza os índices para retornar um array sequencial.
         return array_values($eventos);
     }
+
+
+    /**
+     * Substitui todos os eventos e notas de um chart.
+     *
+     * Os registros antigos são excluídos e os novos são inseridos
+     * dentro de uma única transação. Caso qualquer operação falhe,
+     * todas as alterações são desfeitas.
+     *
+     * Os identificadores enviados pelo navegador são ignorados,
+     * pois os registros recebem novos IDs no banco de dados.
+     *
+     * @param array $eventos Lista completa de eventos e respectivas notas.
+     * @return void
+     * @throws InvalidArgumentException Caso os dados sejam inválidos.
+     * @throws PDOException Caso ocorra um erro no banco de dados.
+     */
+    public function substituirPorChart(array $eventos): void
+    {
+        if ($this->idChart === null || $this->idChart <= 0) {
+            throw new InvalidArgumentException('O ID do chart não foi definido corretamente.');
+        }
+
+        try {
+            $this->conexao->beginTransaction();
+
+            // Obtém a duração da música vinculada ao chart.
+            $sql = "SELECT m.duracao_ms
+                    FROM chart c
+                    INNER JOIN musica m ON m.id_musica = c.id_musica
+                    WHERE c.id_chart = :id_chart";
+
+            $stmt = $this->conexao->prepare($sql);
+            $stmt->bindValue(':id_chart', $this->idChart, PDO::PARAM_INT);
+            $stmt->execute();
+
+            $duracaoMusica = $stmt->fetchColumn();
+
+            if ($duracaoMusica === false) {
+                throw new InvalidArgumentException('O chart informado não existe.');
+            }
+
+            $duracaoMusica = (int) $duracaoMusica;
+
+            $this->validarEventos($eventos, $duracaoMusica);
+
+            // A exclusão também remove as notas por causa do ON DELETE CASCADE.
+            $sql = "DELETE FROM evento_chart
+                    WHERE id_chart = :id_chart";
+
+            $stmt = $this->conexao->prepare($sql);
+            $stmt->bindValue(':id_chart', $this->idChart, PDO::PARAM_INT);
+            $stmt->execute();
+
+            $sqlEvento = "INSERT INTO evento_chart (id_chart, tempo_ms)
+                          VALUES (:id_chart, :tempo_ms)";
+
+            $stmtEvento = $this->conexao->prepare($sqlEvento);
+
+            $sqlNota = "INSERT INTO nota_evento
+                        (id_evento_chart, pista, tipo, duracao_ms)
+                        VALUES
+                        (:id_evento_chart, :pista, :tipo, :duracao_ms)";
+
+            $stmtNota = $this->conexao->prepare($sqlNota);
+
+            foreach ($eventos as $evento) {
+                $stmtEvento->bindValue(':id_chart', $this->idChart, PDO::PARAM_INT);
+                $stmtEvento->bindValue(':tempo_ms', $evento['tempo_ms'], PDO::PARAM_INT);
+                $stmtEvento->execute();
+
+                $idEvento = (int) $this->conexao->lastInsertId();
+
+                foreach ($evento['notas'] as $nota) {
+                    $stmtNota->bindValue(':id_evento_chart', $idEvento, PDO::PARAM_INT);
+                    $stmtNota->bindValue(':pista', $nota['pista'], PDO::PARAM_INT);
+                    $stmtNota->bindValue(':tipo', $nota['tipo'], PDO::PARAM_STR);
+                    $stmtNota->bindValue(':duracao_ms', $nota['duracao_ms'], PDO::PARAM_INT);
+                    $stmtNota->execute();
+                }
+            }
+
+            $this->conexao->commit();
+        } catch (Throwable $e) {
+            if ($this->conexao->inTransaction()) {
+                $this->conexao->rollBack();
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Valida os eventos e as notas antes de substituir os registros.
+     *
+     * @param array $eventos Eventos recebidos do editor.
+     * @param int $duracaoMusica Duração total da música em milissegundos.
+     * @return void
+     * @throws InvalidArgumentException Caso algum dado seja inválido.
+     */
+    private function validarEventos(array $eventos, int $duracaoMusica): void
+    {
+        $temposUtilizados = [];
+
+        foreach ($eventos as $evento) {
+            if (
+                !is_array($evento) ||
+                !isset($evento['tempo_ms'], $evento['notas']) ||
+                !is_int($evento['tempo_ms']) ||
+                !is_array($evento['notas'])
+            ) {
+                throw new InvalidArgumentException('A estrutura de um evento é inválida.');
+            }
+
+            $tempoMs = $evento['tempo_ms'];
+
+            if ($tempoMs < 0 || $tempoMs > $duracaoMusica) {
+                throw new InvalidArgumentException('Um evento possui tempo fora da duração da música.');
+            }
+
+            if (isset($temposUtilizados[$tempoMs])) {
+                throw new InvalidArgumentException('Existem eventos duplicados no mesmo instante.');
+            }
+
+            $temposUtilizados[$tempoMs] = true;
+
+            if (empty($evento['notas'])) {
+                throw new InvalidArgumentException('Não é permitido salvar eventos sem notas.');
+            }
+
+            $pistasUtilizadas = [];
+
+            foreach ($evento['notas'] as $nota) {
+                if (
+                    !is_array($nota) ||
+                    !isset($nota['pista'], $nota['tipo'], $nota['duracao_ms']) ||
+                    !is_int($nota['pista']) ||
+                    !is_string($nota['tipo']) ||
+                    !is_int($nota['duracao_ms'])
+                ) {
+                    throw new InvalidArgumentException('A estrutura de uma nota é inválida.');
+                }
+
+                $pista = $nota['pista'];
+                $tipo = $nota['tipo'];
+                $duracaoMs = $nota['duracao_ms'];
+
+                if ($pista < 1 || $pista > 5) {
+                    throw new InvalidArgumentException('Uma nota possui uma pista inválida.');
+                }
+
+                if (isset($pistasUtilizadas[$pista])) {
+                    throw new InvalidArgumentException('Existem notas duplicadas na mesma pista e evento.');
+                }
+
+                $pistasUtilizadas[$pista] = true;
+
+                if ($tipo === 'tap') {
+                    if ($duracaoMs !== 0) {
+                        throw new InvalidArgumentException('Uma nota tap não pode possuir duração.');
+                    }
+                } elseif ($tipo === 'hold') {
+                    if ($duracaoMs <= 0 || $duracaoMs > ($duracaoMusica - $tempoMs)) {
+                        throw new InvalidArgumentException('Uma nota hold possui duração inválida.');
+                    }
+                } else {
+                    throw new InvalidArgumentException('O tipo de nota informado é inválido.');
+                }
+            }
+        }
+    }
 }
