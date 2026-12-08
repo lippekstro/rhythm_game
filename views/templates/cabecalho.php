@@ -113,4 +113,4 @@ $ehAdministrador = $estaAutenticado && Autenticacao::ehAdministrador();
         </nav>
     </header>
 
-    <main>
+    <main class="flex-grow-1">

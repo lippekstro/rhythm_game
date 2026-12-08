@@ -162,6 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const painelPontuacao = document.createElement('div');
 
     painelPontuacao.classList.add(
+        'hud-pontuacao',
         'd-flex',
         'justify-content-between',
         'align-items-center',
@@ -172,30 +173,33 @@ document.addEventListener('DOMContentLoaded', () => {
     );
 
     painelPontuacao.innerHTML = `
-        <div>
-            <small class="text-secondary">PONTUAÇÃO</small>
-            <div id="valor-pontuacao" class="fs-3 fw-bold">0</div>
-        </div>
+    <div class="hud-item hud-score">
+        <small class="hud-rotulo">PONTUAÇÃO</small>
+        <div id="valor-pontuacao" class="hud-valor">0</div>
+    </div>
 
-        <div class="text-center">
-            <small class="text-secondary">COMBO</small>
-            <div id="valor-combo" class="fs-3 fw-bold">0</div>
-        </div>
+    <div class="hud-item hud-combo text-center">
+        <small class="hud-rotulo">COMBO</small>
+        <div id="valor-combo" class="hud-valor">0</div>
+    </div>
 
-        <div class="text-end">
-            <small class="text-secondary">MULTIPLICADOR</small>
-            <div id="valor-multiplicador" class="fs-3 fw-bold">x1</div>
-        </div>
-    `;
+    <div class="hud-item hud-multiplicador text-end">
+        <small class="hud-rotulo">MULTIPLICADOR</small>
+        <div id="valor-multiplicador" class="hud-valor">x1</div>
+    </div>
+`;
 
     containerPistas.parentElement.insertBefore(
         painelPontuacao,
         containerPistas
     );
 
+    const elementoCombo = painelPontuacao.querySelector('.hud-combo');
+
     const painelEstatisticas = document.createElement('div');
 
     painelEstatisticas.classList.add(
+        'hud-estatisticas',
         'd-flex',
         'flex-wrap',
         'justify-content-around',
@@ -208,29 +212,29 @@ document.addEventListener('DOMContentLoaded', () => {
     );
 
     painelEstatisticas.innerHTML = `
-    <div>
-        <small class="text-secondary">PERFECT</small>
-        <div id="valor-perfect" class="fw-bold text-success">0</div>
+    <div class="hud-estatistica hud-perfect">
+        <small class="hud-rotulo">PERFECT</small>
+        <div id="valor-perfect" class="hud-valor">0</div>
     </div>
 
-    <div>
-        <small class="text-secondary">GREAT</small>
-        <div id="valor-great" class="fw-bold text-primary">0</div>
+    <div class="hud-estatistica hud-great">
+        <small class="hud-rotulo">GREAT</small>
+        <div id="valor-great" class="hud-valor">0</div>
     </div>
 
-    <div>
-        <small class="text-secondary">GOOD</small>
-        <div id="valor-good" class="fw-bold text-warning">0</div>
+    <div class="hud-estatistica hud-good">
+        <small class="hud-rotulo">GOOD</small>
+        <div id="valor-good" class="hud-valor">0</div>
     </div>
 
-    <div>
-        <small class="text-secondary">MISS</small>
-        <div id="valor-miss" class="fw-bold text-danger">0</div>
+    <div class="hud-estatistica hud-miss">
+        <small class="hud-rotulo">MISS</small>
+        <div id="valor-miss" class="hud-valor">0</div>
     </div>
 
-    <div>
-        <small class="text-secondary">PRECISÃO</small>
-        <div id="valor-precisao" class="fw-bold">0,00%</div>
+    <div class="hud-estatistica hud-precisao">
+        <small class="hud-rotulo">PRECISÃO</small>
+        <div id="valor-precisao" class="hud-valor">0,00%</div>
     </div>
 `;
 
@@ -415,6 +419,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.getElementById('valor-multiplicador').textContent =
             `x${multiplicador}`;
+
+        // Atualiza o efeito visual conforme o multiplicador atual.
+        elementoCombo.classList.remove(
+            'combo-nivel-2',
+            'combo-nivel-3',
+            'combo-nivel-4'
+        );
+
+        if (multiplicador >= 4) {
+            elementoCombo.classList.add('combo-nivel-4');
+        } else if (multiplicador >= 3) {
+            elementoCombo.classList.add('combo-nivel-3');
+        } else if (multiplicador >= 2) {
+            elementoCombo.classList.add('combo-nivel-2');
+        }
 
         atualizarPainelEstatisticas();
 
@@ -847,6 +866,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const julgamento = identificarPrecisao(menorDiferenca);
 
+        if (julgamento === 'Perfect') {
+            aplicarEfeitoPerfect(numeroPista);
+        }
+
         notaMaisProxima.julgada = true;
 
         const registro = registrarJulgamento(
@@ -871,6 +894,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (notaMaisProxima.tipo === 'hold') {
             iniciarHold(notaMaisProxima, tempoAtualMs);
+        } else if (julgamento === 'Perfect') {
+            aplicarEfeitoPerfect(notaMaisProxima.elemento);
+
+            setTimeout(() => {
+                notaMaisProxima.elemento.style.display = 'none';
+            }, 350);
         } else {
             notaMaisProxima.elemento.style.display = 'none';
         }
@@ -1004,6 +1033,41 @@ document.addEventListener('DOMContentLoaded', () => {
             // Permite tentar novamente caso tenha ocorrido uma falha de comunicação.
             partidaFinalizando = false;
         }
+    }
+
+    /**
+  * Aplica feedback visual de PERFECT na pista.
+  *
+  * @param {number} numeroPista Número da pista atingida.
+  */
+    function aplicarEfeitoPerfect(numeroPista) {
+        const pista = containerPistas.querySelector(
+            `.pista:nth-child(${numeroPista})`
+        );
+
+        if (!pista) {
+            return;
+        }
+
+        const tecla = pista.querySelector('.tecla');
+        const linha = pista.querySelector('.linha-execucao');
+
+        [tecla, linha].forEach(elemento => {
+            if (!elemento) {
+                return;
+            }
+
+            elemento.classList.remove('perfect-ativo');
+
+            // Reinicia a animação mesmo em acertos consecutivos.
+            void elemento.offsetWidth;
+
+            elemento.classList.add('perfect-ativo');
+
+            elemento.addEventListener('animationend', () => {
+                elemento.classList.remove('perfect-ativo');
+            }, { once: true });
+        });
     }
 
     // Registra os eventos de teclado.
