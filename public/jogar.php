@@ -86,9 +86,34 @@ require_once __DIR__ . '/../views/templates/cabecalho.php';
     </div>
 
 
-    <div class="painel-jogo">
+    <div class="painel-jogo position-relative">
 
-        <div class="pistas-container" id="pistas-container">
+        <div
+            id="contagem-regressiva"
+            class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-90 rounded-3 d-flex flex-column justify-content-center align-items-center text-white"
+            style="z-index: 10;"
+            role="status"
+            aria-live="assertive">
+
+            <div id="valor-contagem" class="display-1 fw-bold">
+                5
+            </div>
+
+            <p id="status-inicio" class="fs-5 text-center px-3">
+                Prepare-se! A partida começará em instantes.
+            </p>
+
+            <button
+                type="button"
+                id="botao-iniciar"
+                class="btn btn-success btn-lg mt-3"
+                hidden>
+                Iniciar partida
+            </button>
+
+        </div>
+
+        <div class="pistas-container" id="pistas-container" tabindex="-1" aria-label="Área de jogo">
 
             <?php foreach ($pistas as $pista): ?>
                 <div
@@ -108,7 +133,7 @@ require_once __DIR__ . '/../views/templates/cabecalho.php';
             <audio
                 id="audio-musica"
                 controls
-                preload="metadata"
+                preload="auto"
                 class="w-100"
                 src="uploads/musicas/<?= htmlspecialchars($musica->getArquivoAudio(), ENT_QUOTES, 'UTF-8') ?>">
                 Seu navegador não suporta a reprodução de áudio.

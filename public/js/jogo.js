@@ -3,8 +3,87 @@ document.addEventListener('DOMContentLoaded', () => {
     const audio = document.getElementById('audio-musica');
     const containerPistas = document.getElementById('pistas-container');
 
-    if (!audio || !containerPistas || !window.dadosJogo) {
+    const painelContagem = document.getElementById('contagem-regressiva');
+    const valorContagem = document.getElementById('valor-contagem');
+    const statusInicio = document.getElementById('status-inicio');
+    const botaoInicio = document.getElementById('botao-iniciar');
+
+    if (
+        !audio ||
+        !containerPistas ||
+        !window.dadosJogo ||
+        !painelContagem ||
+        !valorContagem ||
+        !statusInicio ||
+        !botaoInicio
+    ) {
         return;
+    }
+
+    let intervaloContagem = null;
+    let iniciandoAudio = false;
+
+    /**
+     * Coloca o foco na área de jogo para facilitar a captura das teclas.
+     */
+    function focarAreaJogo() {
+        containerPistas.focus({ preventScroll: true });
+    }
+
+    /**
+     * Tenta iniciar a reprodução da música.
+     *
+     * @returns {Promise<void>}
+     */
+    async function iniciarReproducao() {
+        if (iniciandoAudio || !audio.paused) {
+            return;
+        }
+
+        iniciandoAudio = true;
+        botaoInicio.disabled = true;
+        statusInicio.textContent = 'Iniciando partida...';
+
+        try {
+            await audio.play();
+        } catch (erro) {
+            console.warn('Reprodução automática bloqueada:', erro);
+
+            iniciandoAudio = false;
+            botaoInicio.disabled = false;
+            botaoInicio.hidden = false;
+
+            valorContagem.textContent = '▶';
+            statusInicio.textContent =
+                'O navegador bloqueou a reprodução automática. Clique para começar.';
+        }
+    }
+
+    /**
+     * Executa a contagem regressiva antes de iniciar a partida.
+     */
+    function iniciarContagemRegressiva() {
+        let segundos = 5;
+
+        valorContagem.textContent = segundos;
+        focarAreaJogo();
+
+        intervaloContagem = setInterval(() => {
+            segundos--;
+
+            if (segundos > 0) {
+                valorContagem.textContent = segundos;
+                return;
+            }
+
+            clearInterval(intervaloContagem);
+            intervaloContagem = null;
+
+            valorContagem.textContent = 'GO!';
+            statusInicio.textContent = 'Boa partida!';
+
+            iniciarReproducao();
+        }, 1000);
     }
 
     const tempoDescidaMs = 2000;
@@ -948,7 +1027,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    audio.addEventListener('play', animar);
+    audio.addEventListener('play', () => {
+        if (intervaloContagem !== null) {
+            clearInterval(intervaloContagem);
+            intervaloContagem = null;
+        }
+
+        painelContagem.classList.add('d-none');
+        iniciandoAudio = false;
+
+        focarAreaJogo();
+
+        animar();
+    });
 
     audio.addEventListener('seeked', () => {
         atualizarNotas(audio.currentTime * 1000);
@@ -957,6 +1048,8 @@ document.addEventListener('DOMContentLoaded', () => {
     audio.addEventListener('pause', () => {
         atualizarNotas(audio.currentTime * 1000);
     });
+
+    botaoInicio.addEventListener('click', iniciarReproducao);
 
     audio.addEventListener('ended', async () => {
         atualizarNotas(audio.currentTime * 1000);
@@ -969,4 +1062,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         await finalizarPartida();
     });
+
+    // Inicia automaticamente a contagem após carregar os elementos do jogo.
+    iniciarContagemRegressiva();
 });
